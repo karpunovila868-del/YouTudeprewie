@@ -7,6 +7,7 @@ import { supabase } from './supabase';
 const PHOTOS_BUCKET = 'user-photos';
 const REFERENCES_BUCKET = 'referens';
 const GENERATIONS_BUCKET = 'generations';
+const AVATARS_BUCKET = 'avatars';
 const SIGNED_URL_TTL = 600;
 
 const requireSupabase = () => {
@@ -30,7 +31,7 @@ export const getProfile = async () => {
   const userId = await currentUserId();
   const { data, error } = await client
     .from('profiles')
-    .select('id, email, full_name, created_at, balance_tokens')
+    .select('id, email, full_name, avatar_url, created_at, balance_tokens')
     .eq('id', userId)
     .maybeSingle();
   if (error) throw error;
@@ -60,6 +61,34 @@ export const updateProfileName = async (fullName) => {
     .single();
   if (error) throw error;
   return data;
+};
+
+// Lets a user replace their profile avatar with a photo from their own
+// device/gallery. Stored under the user's own folder in a public bucket so
+// the resulting URL can be used directly (no signed-URL refresh needed).
+export const uploadAvatar = async (file) => {
+  const client = requireSupabase();
+  const userId = await currentUserId();
+  const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+  const path = `${userId}/${crypto.randomUUID()}.${extension}`;
+
+  const { error: uploadError } = await client.storage.from(AVATARS_BUCKET).upload(path, file, {
+    cacheControl: '3600',
+    upsert: false,
+    contentType: file.type || undefined,
+  });
+  if (uploadError) throw uploadError;
+
+  const { data: publicUrlData } = client.storage.from(AVATARS_BUCKET).getPublicUrl(path);
+  const avatarUrl = publicUrlData.publicUrl;
+
+  const { error } = await client
+    .from('profiles')
+    .update({ avatar_url: avatarUrl, updated_at: new Date().toISOString() })
+    .eq('id', userId);
+  if (error) throw error;
+
+  return avatarUrl;
 };
 
 export const updatePassword = async (newPassword) => {

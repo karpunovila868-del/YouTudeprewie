@@ -77,7 +77,7 @@ const dict = {
       create: '+ Создать альбом',
       empty: 'У вас пока нет альбомов.',
       photoCount: 'фото',
-      backAll: '← Все альбомы',
+      backAll: 'Все альбомы',
       edit: 'Редактировать',
       deleteAlbum: 'Удалить альбом',
       uploadPhoto: '+ Загрузить фото',
@@ -111,6 +111,12 @@ const dict = {
       loadError: 'Не удалось загрузить профиль.',
     },
     settings: {
+      avatarCard: {
+        change: 'Изменить фото',
+        uploading: 'Загрузка...',
+        saved: 'Фото профиля обновлено.',
+        error: 'Не удалось загрузить фото.',
+      },
       nameCard: {
         title: 'Имя профиля',
         desc: 'Отображается в приветствии и на превью в личном кабинете.',
@@ -208,6 +214,7 @@ const dict = {
       haveAccount: 'Уже есть аккаунт? Войти',
       noAccount: 'Нет аккаунта? Создать',
       backToLogin: 'Вернуться к входу',
+      back: 'Назад',
       configMissing: 'Сначала укажите VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY в файле .env.',
       resetSent: 'Ссылка для сброса пароля отправлена на почту.',
       registerHint: 'Введите email и пароль минимум из 6 символов.',
@@ -289,7 +296,7 @@ const dict = {
       create: '+ Create album',
       empty: 'You have no albums yet.',
       photoCount: 'photos',
-      backAll: '← All albums',
+      backAll: 'All albums',
       edit: 'Edit',
       deleteAlbum: 'Delete album',
       uploadPhoto: '+ Upload photo',
@@ -323,6 +330,12 @@ const dict = {
       loadError: 'Could not load profile.',
     },
     settings: {
+      avatarCard: {
+        change: 'Change photo',
+        uploading: 'Uploading...',
+        saved: 'Profile photo updated.',
+        error: 'Could not upload photo.',
+      },
       nameCard: {
         title: 'Profile name',
         desc: 'Shown in the greeting and on previews in your account.',
@@ -420,6 +433,7 @@ const dict = {
       haveAccount: 'Already have an account? Sign in',
       noAccount: "Don't have an account? Sign up",
       backToLogin: 'Back to sign in',
+      back: 'Back',
       configMissing: 'Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env first.',
       resetSent: 'A password reset link was sent to your email.',
       registerHint: 'Enter an email and a password of at least 6 characters.',

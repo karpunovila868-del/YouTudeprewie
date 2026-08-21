@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Modal from './Modal';
 import AlbumCover from './AlbumCover';
+import BackButton from './BackButton';
 import * as api from '../lib/api';
 import { useI18n } from '../lib/i18n';
 
@@ -142,7 +143,7 @@ function AlbumDetail({ album, onBack, onAlbumUpdated, onAlbumDeleted }) {
     <section className="panel">
       <div className="panel-header">
         <div>
-          <button type="button" className="link-btn" onClick={onBack}>{t('albums.backAll')}</button>
+          <BackButton onClick={onBack} label={t('albums.backAll')} className="panel-back-btn" />
           <h3>{album.name}</h3>
           {album.description && <p className="album-description">{album.description}</p>}
         </div>

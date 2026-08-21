@@ -203,6 +203,123 @@ button {
   margin-top: 16px;
 }
 
+/* Back button */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  color: var(--text-primary);
+  padding: 8px 14px 8px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.back-btn svg {
+  flex-shrink: 0;
+  color: var(--accent-teal);
+  transition: transform 0.2s ease;
+}
+
+.back-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.back-btn:hover svg {
+  transform: translateX(-2px);
+}
+
+.auth-back-btn {
+  margin-bottom: 16px;
+}
+
+.panel-back-btn {
+  margin-bottom: 10px;
+}
+
+/* Password visibility toggle */
+.password-field {
+  position: relative;
+  width: 100%;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--text-faint);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  transition: 0.2s ease;
+}
+
+.password-toggle:hover {
+  color: var(--text-primary);
+  background: var(--surface-3);
+}
+
+/* Avatar upload */
+.avatar-upload-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.avatar.has-image {
+  background: var(--surface-3);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  color: transparent;
+}
+
+.avatar-upload-btn {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--surface-1);
+  background: var(--accent-gradient);
+  color: var(--accent-ink);
+  display: grid;
+  place-items: center;
+  transition: 0.2s ease;
+}
+
+.avatar-upload-btn:hover {
+  transform: scale(1.06);
+}
+
+.avatar-upload-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.avatar-upload-spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(23, 18, 31, 0.35);
+  border-top-color: var(--accent-ink);
+  animation: avatar-spin 0.7s linear infinite;
+}
+
+@keyframes avatar-spin {
+  to { transform: rotate(360deg); }
+}
+
 .sidebar {
   width: 280px;
   padding: 28px 20px;
@@ -1210,4 +1327,10 @@ button {
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* Kept last so it wins over the later, equal-specificity .settings-card /
+   .auth-form input padding rules instead of being reset by them. */
+.password-field input {
+  padding-right: 44px;
 }

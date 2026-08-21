@@ -7,6 +7,8 @@ import AlbumsPanel from './components/AlbumsPanel';
 import PreviewEditor from './components/PreviewEditor';
 import BrandMark from './components/BrandMark';
 import Modal from './components/Modal';
+import BackButton from './components/BackButton';
+import PasswordInput from './components/PasswordInput';
 
 const REFERENCE_DISPLAY_COUNT = 8;
 const SEEN_REFERENCE_IDS_CAP = 80;
@@ -90,7 +92,10 @@ function App() {
   const [nameSaveState, setNameSaveState] = useState({ error: '', success: '' });
   const [passwordForm, setPasswordForm] = useState({ next: '', confirm: '' });
   const [passwordSaveState, setPasswordSaveState] = useState({ error: '', success: '' });
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [avatarSaveState, setAvatarSaveState] = useState({ error: '', success: '' });
   const seenReferenceIds = useRef([]);
+  const avatarFileInputRef = useRef(null);
 
   const [theme, setTheme] = useState(() => (
     typeof window !== 'undefined' && localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
@@ -242,6 +247,7 @@ function App() {
         email: authData.user?.email || '',
         createdAt: authData.user?.created_at || null,
         fullName: row?.full_name || '',
+        avatarUrl: row?.avatar_url || '',
       };
       setProfile(nextProfile);
       setDisplayNameInput(nextProfile.fullName);
@@ -261,6 +267,24 @@ function App() {
       setNameSaveState({ error: '', success: t('settings.nameCard.saved') });
     } catch (err) {
       setNameSaveState({ error: err.message || t('settings.nameCard.error'), success: '' });
+    }
+  };
+
+  const handleAvatarFileSelected = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setIsUploadingAvatar(true);
+    setAvatarSaveState({ error: '', success: '' });
+    try {
+      const avatarUrl = await api.uploadAvatar(file);
+      setProfile((current) => (current ? { ...current, avatarUrl } : current));
+      setAvatarSaveState({ error: '', success: t('settings.avatarCard.saved') });
+    } catch (err) {
+      setAvatarSaveState({ error: err.message || t('settings.avatarCard.error'), success: '' });
+    } finally {
+      setIsUploadingAvatar(false);
     }
   };
 
@@ -446,6 +470,18 @@ function App() {
     return (
       <div className="auth-screen">
         <div className="auth-card">
+          {(isRegister || isForgot) && (
+            <BackButton
+              className="auth-back-btn"
+              label={t('auth.back')}
+              onClick={() => {
+                setAuthError('');
+                setAuthNotice('');
+                setView('login');
+              }}
+            />
+          )}
+
           <div className="brand-block auth-brand">
             <BrandMark />
             <div>
@@ -472,11 +508,11 @@ function App() {
             {!isForgot && (
               <label>
                 <span>{t('auth.password')}</span>
-                <input
-                  type="password"
+                <PasswordInput
                   value={form.password}
                   onChange={(event) => setForm({ ...form, password: event.target.value })}
                   placeholder="••••••••"
+                  autoComplete={isRegister ? 'new-password' : 'current-password'}
                 />
               </label>
             )}
@@ -484,11 +520,11 @@ function App() {
             {isRegister && (
               <label>
                 <span>{t('auth.confirmPassword')}</span>
-                <input
-                  type="password"
+                <PasswordInput
                   value={form.confirmPassword}
                   onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })}
                   placeholder="••••••••"
+                  autoComplete="new-password"
                 />
               </label>
             )}
@@ -578,7 +614,12 @@ function App() {
               onClick={() => setShowProfilePopover((current) => !current)}
               aria-expanded={showProfilePopover}
             >
-              <div className="avatar">{(userEmail || '?').charAt(0).toUpperCase()}</div>
+              <div
+                className={profile?.avatarUrl ? 'avatar has-image' : 'avatar'}
+                style={profile?.avatarUrl ? { backgroundImage: `url(${profile.avatarUrl})` } : undefined}
+              >
+                {!profile?.avatarUrl && (userEmail || '?').charAt(0).toUpperCase()}
+              </div>
               <div>
                 <strong>{userEmail || t('profileMini.guestEmail')}</strong>
                 <span>{t('profileMini.label')}</span>
@@ -816,7 +857,37 @@ function App() {
               {isLoadingProfile && !profile && <p className="popup-empty">{t('profile.loading')}</p>}
 
               <div className="profile-card">
-                <div className="avatar large-avatar">{(profile?.fullName || profile?.email || userEmail || '?').charAt(0).toUpperCase()}</div>
+                <div className="avatar-upload-wrap">
+                  <div
+                    className={profile?.avatarUrl ? 'avatar large-avatar has-image' : 'avatar large-avatar'}
+                    style={profile?.avatarUrl ? { backgroundImage: `url(${profile.avatarUrl})` } : undefined}
+                  >
+                    {!profile?.avatarUrl && (profile?.fullName || profile?.email || userEmail || '?').charAt(0).toUpperCase()}
+                  </div>
+                  <button
+                    type="button"
+                    className="avatar-upload-btn"
+                    onClick={() => avatarFileInputRef.current?.click()}
+                    disabled={isUploadingAvatar}
+                    aria-label={t('settings.avatarCard.change')}
+                  >
+                    {isUploadingAvatar ? (
+                      <span className="avatar-upload-spinner" />
+                    ) : (
+                      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M6 6.5 8 3.5h4l2 3h2.5A1.5 1.5 0 0 1 18 8v7A1.5 1.5 0 0 1 16.5 16.5h-13A1.5 1.5 0 0 1 2 15V8a1.5 1.5 0 0 1 1.5-1.5H6Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+                        <circle cx="10" cy="11" r="3" stroke="currentColor" strokeWidth="1.4" />
+                      </svg>
+                    )}
+                  </button>
+                  <input
+                    ref={avatarFileInputRef}
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={handleAvatarFileSelected}
+                  />
+                </div>
                 <div>
                   <h3>{profile?.fullName || t('profile.noName')}</h3>
                   <p>{profile?.email || userEmail}</p>
@@ -825,6 +896,8 @@ function App() {
                       ? new Date(profile.createdAt).toLocaleDateString(locale)
                       : '—'}
                   </p>
+                  {avatarSaveState.error && <p className="settings-feedback error">{avatarSaveState.error}</p>}
+                  {avatarSaveState.success && <p className="settings-feedback success">{avatarSaveState.success}</p>}
                 </div>
               </div>
 
@@ -864,17 +937,17 @@ function App() {
                   <h4>{t('settings.passwordCard.title')}</h4>
                   <p>{t('settings.passwordCard.desc')}</p>
                   <form onSubmit={handleChangePassword}>
-                    <input
-                      type="password"
+                    <PasswordInput
                       value={passwordForm.next}
                       onChange={(event) => setPasswordForm({ ...passwordForm, next: event.target.value })}
                       placeholder={t('settings.passwordCard.placeholderNext')}
+                      autoComplete="new-password"
                     />
-                    <input
-                      type="password"
+                    <PasswordInput
                       value={passwordForm.confirm}
                       onChange={(event) => setPasswordForm({ ...passwordForm, confirm: event.target.value })}
                       placeholder={t('settings.passwordCard.placeholderConfirm')}
+                      autoComplete="new-password"
                     />
                     {passwordSaveState.error && <p className="settings-feedback error">{passwordSaveState.error}</p>}
                     {passwordSaveState.success && <p className="settings-feedback success">{passwordSaveState.success}</p>}
